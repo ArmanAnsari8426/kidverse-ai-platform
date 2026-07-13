@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { KidVerseProvider } from './context/KidVerseContext';
 import { AuthProvider, useAuth, type UserRole } from './context/AuthContext';
 import { Header } from './components/Header';
@@ -125,6 +126,7 @@ export default function App() {
     <AuthProvider>
       <KidVerseProvider>
         <AppContent />
+        <Analytics />
       </KidVerseProvider>
     </AuthProvider>
   );
