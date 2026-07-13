@@ -1,23 +1,25 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useKidVerse } from '../context/KidVerseContext';
 import { useAuth } from '../context/AuthContext';
-import { 
-  Sparkles, 
-  BookOpen, 
-  Gamepad2, 
-  Palette, 
-  Code2, 
-  Award, 
-  ShieldCheck, 
-  DollarSign, 
-  FileText, 
-  Flame,
-  Star,
+import {
+  Award,
+  BookOpen,
+  ChevronDown,
+  Code2,
+  FileText,
+  Gamepad2,
+  Globe2,
+  LogOut,
+  Menu,
+  Palette,
+  ShieldCheck,
   ShieldAlert,
+  Sparkles,
+  Star,
+  UserRound,
   Volume2,
   VolumeX,
-  Menu,
-  X
+  X,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -25,41 +27,41 @@ interface HeaderProps {
   setCurrentPage: (page: string) => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ currentPage, setCurrentPage }) => {
-  const { user, isAuthenticated, logout } = useAuth();
-  const { 
-    xp, 
-    stars, 
-    streak, 
-    level,
-    soundEnabled, 
-    toggleSound, 
-    country, 
-    setCountry, 
-    avatar, 
-    childName,
-    playSynthSound
-  } = useKidVerse();
-  
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+const primaryNav = [
+  { id: 'stories', label: 'Stories', icon: BookOpen },
+  { id: 'games', label: 'Games', icon: Gamepad2 },
+  { id: 'coding', label: 'Coding', icon: Code2 },
+  { id: 'creative', label: 'Create', icon: Palette },
+];
 
-  const navItems = [
-    { id: 'home', label: 'Home 🎪', icon: Sparkles, color: 'text-amber-400' },
-    { id: 'stories', label: 'AI Stories 📖', icon: BookOpen, color: 'text-blue-400' },
-    { id: 'games', label: 'Arcade 🎮', icon: Gamepad2, color: 'text-purple-400' },
-    { id: 'coding', label: 'Coding 💻', icon: Code2, color: 'text-emerald-400' },
-    { id: 'creative', label: 'Creativity 🎨', icon: Palette, color: 'text-pink-400' },
-    { id: 'rewards', label: 'Badges 🏆', icon: Award, color: 'text-orange-400' },
-    { id: 'parent', label: 'Parents 🛡️', icon: ShieldCheck, color: 'text-teal-400' },
-    { id: 'admin', label: 'Admin 👮', icon: ShieldAlert, color: 'text-rose-500' },
-    { id: 'pricing', label: 'Pricing 💎', icon: DollarSign, color: 'text-emerald-500' },
-    { id: 'blog', label: 'SEO Blog 📝', icon: FileText, color: 'text-indigo-400' },
-  ];
+const exploreNav = [
+  { id: 'rewards', label: 'Rewards', description: 'Track badges and progress', icon: Award },
+  { id: 'parent', label: 'For parents', description: 'Insights and child safety', icon: ShieldCheck },
+  { id: 'pricing', label: 'Plans', description: 'Choose the right plan', icon: Sparkles },
+  { id: 'blog', label: 'Learning blog', description: 'Ideas and helpful guides', icon: FileText },
+  { id: 'admin', label: 'Admin', description: 'Platform management', icon: ShieldAlert },
+];
+
+export const Header: React.FC<HeaderProps> = ({ currentPage, setCurrentPage }) => {
+  const { isAuthenticated, logout } = useAuth();
+  const { xp, stars, level, soundEnabled, toggleSound, country, setCountry, avatar, childName, playSynthSound } = useKidVerse();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [exploreOpen, setExploreOpen] = useState(false);
+  const exploreRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (exploreRef.current && !exploreRef.current.contains(event.target as Node)) setExploreOpen(false);
+    };
+    document.addEventListener('mousedown', closeOnOutsideClick);
+    return () => document.removeEventListener('mousedown', closeOnOutsideClick);
+  }, []);
 
   const handleNavClick = (id: string) => {
     playSynthSound('click');
     setCurrentPage(id);
     setMobileMenuOpen(false);
+    setExploreOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -67,206 +69,108 @@ export const Header: React.FC<HeaderProps> = ({ currentPage, setCurrentPage }) =
     playSynthSound('click');
     await logout();
     setCurrentPage('home');
+    setMobileMenuOpen(false);
   };
 
+  const isExploreActive = exploreNav.some((item) => item.id === currentPage);
+
   return (
-    <header className="sticky top-0 z-50 bg-white/85 backdrop-blur-md border-b-4 border-blue-200 shadow-lg transition-all duration-300 rounded-b-2xl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          
-          {/* Brand Logo */}
-          <div 
-            onClick={() => handleNavClick('home')}
-            className="flex items-center gap-2.5 cursor-pointer group select-none"
-          >
-            <div className="w-11 h-11 bg-gradient-to-tr from-blue-500 via-purple-500 to-pink-500 rounded-2xl flex items-center justify-center text-white shadow-md transform group-hover:rotate-12 transition-transform duration-300 border-2 border-white">
-              <span className="text-2xl animate-pulse-glow">🚀</span>
-            </div>
-            <div>
-              <div className="flex items-center">
-                <span className="text-2xl font-black text-slate-800 tracking-wide font-['Fredoka']">KidVerse</span>
-                <span className="bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full ml-1 shadow-xs animate-bounce">AI</span>
-              </div>
-              <p className="text-[9px] text-slate-500 font-bold tracking-wider uppercase hidden sm:block">Disney & Duolingo Magical EdTech</p>
-            </div>
-          </div>
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 shadow-[0_4px_24px_-12px_rgba(15,23,42,0.18)] backdrop-blur-xl">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+        <button
+          onClick={() => handleNavClick('home')}
+          className="group flex shrink-0 items-center gap-2.5 rounded-xl outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+          aria-label="KidVerse home"
+        >
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-200">
+            <Sparkles className="h-5 w-5" />
+          </span>
+          <span className="hidden text-left sm:block">
+            <span className="block text-lg font-extrabold leading-none tracking-tight text-slate-900">KidVerse</span>
+            <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Learn. Make. Grow.</span>
+          </span>
+        </button>
 
-          {/* Desktop Nav Link Items */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = currentPage === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleNavClick(item.id)}
-                  className={`flex items-center gap-1 px-2.5 py-2 rounded-xl font-black text-xs transition-all duration-200 ${
-                    isActive 
-                      ? 'bg-gradient-to-r from-blue-100 to-purple-100 text-blue-700 shadow-inner border-b-2 border-blue-500 transform scale-105' 
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 ${item.color} shrink-0`} />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* User Gamified Stats Drawer */}
-          <div className="flex items-center gap-2">
-            
-            {/* Stats Row */}
-            <div className="hidden md:flex items-center gap-2 bg-slate-100/80 p-1 rounded-2xl border border-slate-200">
-              {/* Level Badge */}
-              <div 
-                onClick={() => handleNavClick('rewards')}
-                className="flex items-center gap-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-2.5 py-1 rounded-xl shadow-xs cursor-pointer hover:scale-105 transition-transform"
-                title="Your Super Level"
-              >
-                <span className="text-[9px] font-black">LVL</span>
-                <span className="text-xs font-extrabold">{level}</span>
-              </div>
-
-              {/* XP Value */}
-              <div 
-                onClick={() => handleNavClick('dashboard')}
-                className="flex items-center gap-1 bg-white px-2 py-0.5 rounded-xl shadow-2xs cursor-pointer hover:bg-blue-50 transition-colors"
-                title="Dynamic XP Score"
-              >
-                <span className="text-[10px] font-bold text-blue-600">XP</span>
-                <span className="text-xs font-black text-slate-700">{xp}</span>
-              </div>
-
-              {/* Star Value */}
-              <div 
-                onClick={() => handleNavClick('rewards')}
-                className="flex items-center gap-1 bg-white px-2 py-0.5 rounded-xl shadow-2xs cursor-pointer hover:bg-amber-50 transition-colors"
-                title="Star Bank Tokens"
-              >
-                <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-                <span className="text-xs font-black text-slate-700">{stars}</span>
-              </div>
-
-              {/* Streak */}
-              <div className="flex items-center gap-1 bg-gradient-to-r from-orange-500 to-amber-400 text-white px-2 py-0.5 rounded-xl shadow-2xs" title="Streak Days">
-                <Flame className="w-3 h-3 fill-current animate-pulse text-red-200" />
-                <span className="text-xs font-black">{streak}d</span>
-              </div>
-            </div>
-
-            {/* Country switch toggle */}
-            <button
-              onClick={() => setCountry(country === 'USA' ? 'India' : 'USA')}
-              className="flex items-center gap-1 px-2 py-1 bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-black hover:bg-slate-100 transition-all shadow-2xs cursor-pointer"
-              title="Change Target Audience Region & Currency"
-            >
-              <span>{country === 'USA' ? '🇺🇸' : '🇮🇳'}</span>
-              <span className="hidden xl:inline text-slate-600">{country}</span>
-            </button>
-
-            {/* Sound toggler */}
-            <button
-              onClick={() => {
-                playSynthSound('click');
-                toggleSound();
-              }}
-              className="p-2 bg-slate-50 hover:bg-slate-100 rounded-xl text-slate-600 transition-colors cursor-pointer"
-              title={soundEnabled ? 'Mute magical soundscapes' : 'Unmute soundscapes'}
-            >
-              {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-500" /> : <VolumeX className="w-4 h-4 text-rose-500" />}
-            </button>
-
-            {/* Active child avatar display */}
-            <button
-              onClick={() => handleNavClick('dashboard')}
-              className="flex items-center gap-1 bg-gradient-to-r from-blue-500 to-purple-600 p-1 pr-2 rounded-2xl text-white font-black hover:opacity-95 transition-opacity shadow-sm border-2 border-white"
-            >
-              <span className="w-7 h-7 bg-white text-slate-800 rounded-xl flex items-center justify-center text-lg shadow-xs select-none">
-                {avatar}
-              </span>
-              <span className="text-[10px] hidden sm:inline max-w-[70px] truncate">
-                {childName.split(' ')[0]}
-              </span>
-            </button>
-
-            {isAuthenticated ? (
+        <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
+          {primaryNav.map(({ id, label, icon: Icon }) => {
+            const active = currentPage === id;
+            return (
               <button
-                onClick={handleLogout}
-                className="hidden sm:flex flex-col items-start bg-rose-50 hover:bg-rose-100 border border-rose-100 px-2.5 py-1 rounded-xl transition-colors"
-                title={`Logged in as ${user?.role}`}
+                key={id}
+                onClick={() => handleNavClick(id)}
+                className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`}
               >
-                <span className="text-[9px] font-black text-rose-500 uppercase">Logout</span>
-                <span className="text-[10px] font-black text-slate-700 max-w-[80px] truncate">{user?.name}</span>
+                {label}
               </button>
-            ) : (
-              <button
-                onClick={() => handleNavClick('login')}
-                className="hidden sm:block bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 rounded-xl text-[10px] font-black transition-colors"
-              >
-                Login 🔐
-              </button>
+            );
+          })}
+          <div ref={exploreRef} className="relative">
+            <button
+              onClick={() => setExploreOpen((open) => !open)}
+              aria-expanded={exploreOpen}
+              className={`flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${isExploreActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`}
+            >
+              Explore <ChevronDown className={`h-4 w-4 transition-transform ${exploreOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {exploreOpen && (
+              <div className="absolute left-0 top-[calc(100%+10px)] w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/10">
+                {exploreNav.map(({ id, label, description, icon: Icon }) => (
+                  <button key={id} onClick={() => handleNavClick(id)} className="flex w-full items-center gap-3 rounded-lg p-3 text-left hover:bg-slate-50">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-600"><Icon className="h-4 w-4" /></span>
+                    <span><span className="block text-sm font-bold text-slate-800">{label}</span><span className="block text-xs text-slate-500">{description}</span></span>
+                  </button>
+                ))}
+              </div>
             )}
+          </div>
+        </nav>
 
-            {/* Mobile Hamburger */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-1.5 text-slate-600 hover:text-blue-600 rounded-xl cursor-pointer"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        <div className="ml-auto flex items-center gap-2">
+          <div className="hidden items-center divide-x divide-slate-200 rounded-lg border border-slate-200 bg-slate-50/70 md:flex">
+            <button onClick={() => handleNavClick('rewards')} className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-white" title="Your progress">
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {level} <span className="text-slate-300">·</span> {xp} XP
             </button>
-
+            <button onClick={() => handleNavClick('rewards')} className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-white" title="Stars collected">
+              <Award className="h-3.5 w-3.5 text-violet-500" /> {stars}
+            </button>
           </div>
 
+          <button onClick={() => setCountry(country === 'USA' ? 'India' : 'USA')} className="hidden rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 sm:block" title={`Region: ${country}`} aria-label="Change region">
+            <Globe2 className="h-4.5 w-4.5" />
+          </button>
+          <button onClick={() => { playSynthSound('click'); toggleSound(); }} className="hidden rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 sm:block" title={soundEnabled ? 'Mute sound' : 'Enable sound'} aria-label={soundEnabled ? 'Mute sound' : 'Enable sound'}>
+            {soundEnabled ? <Volume2 className="h-[18px] w-[18px]" /> : <VolumeX className="h-[18px] w-[18px]" />}
+          </button>
+
+          {isAuthenticated ? (
+            <button onClick={() => handleNavClick('dashboard')} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white py-1.5 pl-1.5 pr-2.5 text-sm font-bold text-slate-700 shadow-sm transition-colors hover:border-indigo-200 hover:bg-indigo-50">
+              <span className="grid h-7 w-7 place-items-center rounded-md bg-indigo-100 text-sm">{avatar}</span>
+              <span className="hidden max-w-20 truncate xl:block">{childName.split(' ')[0]}</span>
+            </button>
+          ) : (
+            <button onClick={() => handleNavClick('login')} className="hidden rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white shadow-sm shadow-indigo-200 transition-colors hover:bg-indigo-700 sm:block">Get started</button>
+          )}
+
+          <button onClick={() => setMobileMenuOpen((open) => !open)} className="rounded-lg border border-slate-200 p-2 text-slate-700 lg:hidden" aria-expanded={mobileMenuOpen} aria-label="Toggle navigation menu">
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile dropdown drawer view */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-t-2 border-blue-100 px-4 pt-2 pb-6 space-y-1 shadow-2xl rounded-b-3xl animate-fade-in">
-          
-          {/* Dynamic student info block */}
-          <div className="flex items-center justify-around py-2.5 bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl mb-3 text-center">
-            <div>
-              <span className="text-[9px] font-bold text-slate-400 block uppercase">Student Level</span>
-              <span className="text-xs font-black text-purple-600">⭐ Level {level}</span>
+        <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
+          <div className="mx-auto max-w-7xl">
+            <div className="grid grid-cols-2 gap-2">
+              {[...primaryNav, ...exploreNav].map(({ id, label, icon: Icon }) => {
+                const active = currentPage === id;
+                return <button key={id} onClick={() => handleNavClick(id)} className={`flex items-center gap-2.5 rounded-lg border px-3 py-3 text-left text-sm font-semibold ${active ? 'border-indigo-200 bg-indigo-50 text-indigo-700' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}><Icon className="h-4 w-4" />{label}</button>;
+              })}
             </div>
-            <div className="border-x border-slate-200 px-4">
-              <span className="text-[9px] font-bold text-slate-400 block uppercase">Star Coins</span>
-              <span className="text-xs font-black text-amber-500">🌟 {stars}</span>
+            <div className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-3">
+              <button onClick={() => setCountry(country === 'USA' ? 'India' : 'USA')} className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-600"><Globe2 className="h-4 w-4" /> {country}</button>
+              <button onClick={() => { playSynthSound('click'); toggleSound(); }} className="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 text-slate-600">{soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}</button>
+              {isAuthenticated ? <button onClick={handleLogout} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-slate-900 px-3 py-2.5 text-sm font-semibold text-white"><LogOut className="h-4 w-4" /> Sign out</button> : <button onClick={() => handleNavClick('login')} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2.5 text-sm font-semibold text-white"><UserRound className="h-4 w-4" /> Get started</button>}
             </div>
-            <div>
-              <span className="text-[9px] font-bold text-slate-400 block uppercase">Active XP</span>
-              <span className="text-xs font-black text-blue-600">{xp}</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-1.5">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = currentPage === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleNavClick(item.id)}
-                  className={`flex items-center gap-2 p-2.5 rounded-xl font-bold text-xs text-left transition-all ${
-                    isActive 
-                      ? 'bg-blue-50 text-blue-700 border-l-4 border-blue-500 shadow-xs' 
-                      : 'text-slate-600 hover:bg-slate-50'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 ${item.color} shrink-0`} />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-            <button
-              onClick={() => (isAuthenticated ? handleLogout() : handleNavClick('login'))}
-              className="flex items-center gap-2 p-2.5 rounded-xl font-bold text-xs text-left text-slate-600 hover:bg-slate-50"
-            >
-              <span>🔐</span>
-              <span>{isAuthenticated ? `Logout (${user?.role})` : 'Login / Signup'}</span>
-            </button>
           </div>
         </div>
       )}
